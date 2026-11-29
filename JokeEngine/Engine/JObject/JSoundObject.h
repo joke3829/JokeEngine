@@ -14,17 +14,15 @@ public:
 	virtual void LoadObjectFromFile(nlohmann::json& object);
 
 
-	// 재생, 끊고 처음부터 재생
-	void Play(bool begin = false);
-	// 일시 정지
-	void Pause();
-	// 정지(가장 최근에 재생하것만 멈춤)
+	// 재생, begin을 하면 MultiSource 하나 시작, 정지했을땐 이어서 그냥 재생, begin 한게 없으면 재생 안함
+	void Play(bool begin = false, bool loop = false);
+	// 정지, Pause임, 다 멈춤, AllStop은 큐에서 다 빼버림, 재생중인거 전부 제거 (false -> pause, true -> Stop)
 	void Stop(bool AllStop = false);
 	// 볼륨 조절
-	void SetVolume();
-	// submix 그룹 선택
+	void SetVolume(float vol);
+	// submix 그룹 선택 지정 안하거나 없는것 선택 시 master로 들어간다.
 	void SetSubmixGroup(std::string& submix);
-	// 동시 재생 가능 개수 선택(1~128)
+	// 동시 재생 가능 개수 선택(1~kNumPlaySound)
 	void SetMultiSource(UINT num);
 
 

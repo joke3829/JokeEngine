@@ -11,15 +11,16 @@ JSoundObject::JSoundObject(std::vector<XMFLOAT4X4>& vWorld, std::vector<XMFLOAT4
 	: JObject(vWorld, vWorldTP, uid, name)
 {
 	m_SoundResource = std::make_unique<JSoundResourceXAudio2>();
-
-	auto& test = JGlobalContentManager::GetInstance()->GetManager()->GetContentTable();
-	SetSound(test["Resource/wavTest/ok_pcm16_mono_fmt16.wav"].get());
-	Play();
+	
+	m_SoundResource->SetMultiSource(m_NumSourceVoice);
+	//auto& test = JGlobalContentManager::GetInstance()->GetManager()->GetContentTable();
+	//SetSound(test["Resource/wavTest/ok_pcm16_mono_fmt16.wav"].get());
+	//Play();
 }
 
 void JSoundObject::Reset()
 {
-
+	Stop(true);
 }
 
 void JSoundObject::LoadObjectFromFile(nlohmann::json& object)
@@ -27,34 +28,31 @@ void JSoundObject::LoadObjectFromFile(nlohmann::json& object)
 
 }
 
-void JSoundObject::Play(bool begin)
+void JSoundObject::Play(bool begin, bool loop)
 {
-	m_SoundResource->Play();
+	m_SoundResource->Play(begin);
 }
 
-void JSoundObject::Pause()
-{
-
-}
 
 void JSoundObject::Stop(bool AllStop)
 {
-
+	m_SoundResource->Stop(AllStop);
 }
 
-void JSoundObject::SetVolume()
+void JSoundObject::SetVolume(float vol)
 {
 
 }
 
 void JSoundObject::SetSubmixGroup(std::string& submix)
 {
-
+	m_SoundResource->SetSubMixGroup(submix);
 }
 
 void JSoundObject::SetMultiSource(UINT num)
 {
-
+	if(num > 0 && num < 129)
+		m_SoundResource->SetMultiSource(num);
 }
 
 void JSoundObject::SetSound(JContent* sound)
