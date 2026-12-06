@@ -22,8 +22,14 @@ public:
 	// true = 재생중, false = x
 	void Initialize() { m_PlayStates.store(false, std::memory_order_release); }
 	bool GetPlayState();
+
 	void OnBufferStart(void* pBufferContext);
 	void OnBufferEnd(void* pBufferContext);
+	void OnLoopEnd(void* pBufferContext) {}
+	void OnStreamEnd() {}
+	void OnVoiceError(void* pBufferContext, HRESULT Error) {}
+	void OnVoiceProcessingPassEnd() {}
+	void OnVoiceProcessingPassStart(UINT32 BytesRequired) {}
 protected:
 	std::atomic<bool> m_PlayStates{};
 };
@@ -45,7 +51,7 @@ protected:
 	JSound*						m_Sound{};
 
 	std::vector<SourceVoicePtr> m_SourceVoices{};
-	std::vector<JXAudio2SoundCallback> m_Callbacks{};
+	std::vector<std::unique_ptr<JXAudio2SoundCallback>> m_Callbacks{};
 
 	std::string					m_SubMixGroupName{};
 	UINT						m_LatePlayIndex{};

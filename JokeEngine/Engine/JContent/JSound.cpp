@@ -1,5 +1,8 @@
 #include "JSound.h"
+#include "JContentManager.h"
 #include "Engine/JSoundEngine/SoundFileImporter.h"
+
+
 
 bool JSound::LoadFromFile()
 {
@@ -10,3 +13,13 @@ bool JSound::LoadFromFile()
 	}
 	return true;
 }
+
+
+#if DEV_MODE
+void JSound::RenderGUI(ImVec2 startPos, void* imageref)
+{
+	auto& content = JGlobalContentManager::GetInstance()->GetManager()->GetContentTable();
+	void* imagep = content.contains("Resource/JKEngine/Textures/SoundFile.dds") ? content["Resource/JKEngine/Textures/SoundFile.dds"]->GetDedicatedFactor() : nullptr;
+	JContent::RenderGUI(startPos, imagep);
+}
+#endif

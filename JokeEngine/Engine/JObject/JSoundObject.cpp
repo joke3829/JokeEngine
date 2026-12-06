@@ -41,7 +41,9 @@ void JSoundObject::Stop(bool AllStop)
 
 void JSoundObject::SetVolume(float vol)
 {
-
+	float cvol = std::clamp(vol, 0.f, 1.f);
+	m_volume = cvol;
+	m_SoundResource->SetVolume(cvol);
 }
 
 void JSoundObject::SetSubmixGroup(std::string& submix)
@@ -51,8 +53,10 @@ void JSoundObject::SetSubmixGroup(std::string& submix)
 
 void JSoundObject::SetMultiSource(UINT num)
 {
-	if(num > 0 && num < 129)
+	if (num > 0 && num < 129) {
+		m_NumSourceVoice = num;
 		m_SoundResource->SetMultiSource(num);
+	}
 }
 
 void JSoundObject::SetSound(JContent* sound)
@@ -119,11 +123,45 @@ bool JSoundObject::RenderInspector(UINT currentFrameIndex)
 
 	ImGui::SetCursorScreenPos(ImVec2(curScreenPos.x, curScreenPos.y + 100.f));
 	ImGui::Separator();
+
+	// 세팅
+	{
+		int mt = m_NumSourceVoice;
+		ImGui::Text("MultiSource"); ImGui::SameLine(); ImGui::SetCursorPosX(94.f);
+		if (ImGui::SliderInt("##MultiMan", &mt, 1, kNumPlaySound, "%d", ImGuiSliderFlags_AlwaysClamp))
+			SetMultiSource(mt);
+
+		ImGui::Text("Volume"); ImGui::SameLine(); ImGui::SetCursorPosX(94.f);
+		float vol = m_volume;
+		if (ImGui::DragFloat("##VolumeDrag", &vol, 0.05f, 0.f, 1.f, "%.3f", ImGuiSliderFlags_AlwaysClamp))
+			SetVolume(vol);
+	}
+	
+	// control button
 	if(ImGui::Button("Play##tttt")) {
+		if (m_Sound)
+			m_SoundResource->Play();
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("PlayB##tttt")) {
 		if (m_Sound)
 			m_SoundResource->Play(true);
 	}
+	ImGui::SameLine();
+	if (ImGui::Button("PlayL##tttt")) {
+		if (m_Sound)
+			m_SoundResource->Play(true, true);
+	}
 
+	if (ImGui::Button("Stop##tttt")) {
+		if (m_Sound)
+			m_SoundResource->Stop();
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("StopAll##tttt")) {
+		if (m_Sound)
+			m_SoundResource->Stop(true);
+	}
 	return ret;
 }
 

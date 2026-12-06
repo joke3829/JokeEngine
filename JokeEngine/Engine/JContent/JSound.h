@@ -15,6 +15,10 @@ public:
 	const BYTE* GetRawAudioData() { return m_RawAudioData.get(); }
 	const uint32_t& GetRawAudioDataSize() { return m_RawAudioDataSize; }
 
+#if DEV_MODE
+public:
+	virtual void RenderGUI(ImVec2 startPos, void* imageref = nullptr);
+#endif
 protected:
 	// Sound는 만들 수 없음, 아무 파일도 만들지 않는다.
 	bool CreateContentFile() { return false; }

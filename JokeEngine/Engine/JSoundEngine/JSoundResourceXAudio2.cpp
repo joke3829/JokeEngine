@@ -47,8 +47,9 @@ JSoundResourceXAudio2::JSoundResourceXAudio2()
 	m_SourceVoices.reserve(kNumPlaySound);
 	m_Callbacks.reserve(kNumPlaySound);
 	// 1개는 준비해놓기
-	m_Callbacks.emplace_back();
-	m_SourceVoices.emplace_back(m_Sound, &m_Callbacks.back());
+	m_Callbacks.emplace_back(std::move(std::make_unique<JXAudio2SoundCallback>()));
+	m_Callbacks[0]->Initialize();
+	m_SourceVoices.emplace_back(m_Sound, m_Callbacks[0].get());
 }
 
 void JSoundResourceXAudio2::SetSound(JContent* sound)
@@ -56,8 +57,8 @@ void JSoundResourceXAudio2::SetSound(JContent* sound)
 	if (auto p = dynamic_cast<JSound*>(sound)) {
 		m_Sound = p;
 		for (UINT i = 0; i < m_SourceVoices.size(); ++i) {
-			m_SourceVoices[i].ReMakeVoice(m_Sound, &m_Callbacks[i]);
-			m_Callbacks[i].Initialize();
+			m_Callbacks[i]->Initialize();
+			m_SourceVoices[i].ReMakeVoice(m_Sound, m_Callbacks[i].get());
 		}
 	}
 }
@@ -88,7 +89,7 @@ void JSoundResourceXAudio2::Play(bool begin, bool loop)
 		}
 		else {
 			for (int i = 0; i < m_SourceVoices.size(); ++i) {
-				if (m_Callbacks[i].GetPlayState()) {
+				if (m_Callbacks[i]->GetPlayState()) {
 					m_SourceVoices[i].m_Voice->Start();
 				}
 			}
@@ -99,11 +100,20 @@ void JSoundResourceXAudio2::Play(bool begin, bool loop)
 
 void JSoundResourceXAudio2::Stop(bool AllStop)
 {
-
+	if (AllStop) {
+		for (UINT i = 0; i < m_SourceVoices.size(); ++i) {
+			m_SourceVoices[i].m_Voice->Stop();
+			m_SourceVoices[i].m_Voice->FlushSourceBuffers();
+		}
+	}
+	else
+		for (UINT i = 0; i < m_SourceVoices.size(); ++i)
+			m_SourceVoices[i].m_Voice->Stop();
 }
 
 void JSoundResourceXAudio2::SetSubMixGroup(std::string& submixname)
 {
+	
 }
 
 void JSoundResourceXAudio2::SetMultiSource(UINT num)
@@ -115,15 +125,17 @@ void JSoundResourceXAudio2::SetMultiSource(UINT num)
 	m_SourceVoices.resize(num);
 	m_Callbacks.resize(num);
 	for (int i = s; i < m_SourceVoices.size(); ++i) {
-		m_SourceVoices[i].ReMakeVoice(m_Sound, &m_Callbacks[i]);
-		m_Callbacks[i].Initialize();
+		m_Callbacks[i].reset();
+		m_Callbacks[i] = std::make_unique<JXAudio2SoundCallback>();
+		m_Callbacks[i]->Initialize();
+		m_SourceVoices[i].ReMakeVoice(m_Sound, m_Callbacks[i].get());
 	}
 }
 
 int JSoundResourceXAudio2::FindEmptyVoice()
 {
 	for (int i = 0; i < m_SourceVoices.size();++i) {
-		if (not m_Callbacks[i].GetPlayState())
+		if (not m_Callbacks[i]->GetPlayState())
 			return i;
 	}
 

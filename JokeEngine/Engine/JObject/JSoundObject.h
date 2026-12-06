@@ -37,4 +37,6 @@ protected:
 
 	JSound* m_Sound{};
 	std::unique_ptr<JSoundResource> m_SoundResource{};
+
+	float m_volume{ 1.f };
 };

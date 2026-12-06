@@ -92,7 +92,7 @@ bool JContent::CheckRenderDetailPanelAndRender()
 			RenderDetailPanel();
 
 			ImGui::SetCursorScreenPos(ImVec2(curScreenPos.x + avail.x - 150.f, curScreenPos.y + avail.y - 20.f));
-			if (ImGui::Button("Save##TheEgo", ImVec2(70.f, 20.f))) {
+			if (ImGui::Button("Save##TheContent", ImVec2(70.f, 20.f))) {
 				// 임시를 실제로 바꾸고
 				ApplyTempDataToRealData();
 				// 파일 재생성(최신화)
